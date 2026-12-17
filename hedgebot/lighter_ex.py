@@ -100,7 +100,12 @@ class LighterEx:
         return out
 
     def find_accounts(self, l1_address: str) -> list[dict]:
-        data = self._get("/api/v1/accountsByL1Address", l1_address=l1_address)
+        try:
+            data = self._get("/api/v1/accountsByL1Address", l1_address=l1_address)
+        except LighterError as e:
+            if "account not found" in str(e) or "21100" in str(e):
+                return []
+            raise
         return data.get("sub_accounts", []) or []
 
     def resolve_account(self) -> int:

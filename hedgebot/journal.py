@@ -42,10 +42,10 @@ class Journal:
                 if since_date and r["time_utc"][:10] < since_date:
                     continue
                 ex = r["exchange"]
-                d = out.setdefault(ex, {"volume": 0.0, "fees": 0.0, "maker": 0, "taker": 0})
+                d = out.setdefault(ex, {"volume": 0.0, "fees": 0.0, "count": 0})
                 d["volume"] += float(r["notional_usd"])
                 d["fees"] += float(r["fee_usd"])
-                d[r["type"]] = d.get(r["type"], 0) + 1
+                d["count"] += 1
         return out
 
     @staticmethod
@@ -55,8 +55,8 @@ class Journal:
         lines = []
         tv = tf = 0.0
         for ex, d in s.items():
-            lines.append(f"{ex}: обсяг ${d['volume']:.0f}, комісії ≈ ${d['fees']:.2f} "
-                         f"(maker {d.get('maker', 0)}, taker {d.get('taker', 0)})")
+            lines.append(f"{ex}: обсяг ${d['volume']:.0f}, комісії ≈ ${d['fees']:.2f}, "
+                         f"угод {d['count']}")
             tv += d["volume"]
             tf += d["fees"]
         lines.append(f"РАЗОМ: обсяг ${tv:.0f}, комісії ≈ ${tf:.2f}")

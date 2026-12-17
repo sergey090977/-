@@ -75,7 +75,7 @@ cd /opt/hedgebot && .venv/bin/python -m hedgebot check
 cd /opt/hedgebot && .venv/bin/python -m hedgebot run
 ```
 
-Відкрий на Kraken маленьку позицію (наприклад, 0.0001 BTC) і подивись, що напише бот.
+Відкрий на Kraken маленьку позицію (наприклад, 0.0003 BTC ≈ $15; мінімум на Lighter — 0.0002 BTC і $10) і подивись, що напише бот.
 Зупинка: `Ctrl+C`.
 
 ## Крок 6. Реальна робота

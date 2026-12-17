@@ -177,8 +177,10 @@ class HedgeBot:
             key = f"min-{m.symbol}-{size}"
             if key not in self.warned:
                 self.warned.add(key)
-                log.info("%s: різниця %s менша за мінімальний ордер Lighter (%s / $%s) — пропускаю",
-                         m.symbol, size, m.min_base, m.min_quote)
+                self.notify.send(
+                    f"⚠️ {m.symbol}: різниця {size} (≈${float(size) * px:.2f}) менша за мінімальний "
+                    f"ордер Lighter ({m.min_base} і ${m.min_quote:.0f}) — цю частину НЕ хеджую. "
+                    f"Змінюй позицію на Kraken кроками від ~$12.")
             return
         log.info("Lighter %s: %s %s (Kraken %s=%+g, ціль %+g)", m.symbol, side, size, ksym, k,
                  -k * self.cfg.hedge_ratio)
