@@ -1,0 +1,29 @@
+# ── HedgeBot: налаштування ──
+# Скопіюй у config.yaml і зміни під себе.
+
+# paper = тест: бот бачить твої позиції на Kraken, але на Lighter НІЧОГО не відправляє,
+#         лише пише, що зробив би. Почни з цього!
+# live  = реальна торгівля на Lighter.
+mode: paper
+
+# robinhood = Lighter на Robinhood Chain (там діють поінти Robinhood Chain)
+# mainnet   = основний Lighter
+lighter_network: robinhood
+
+# Які ринки хеджувати: символ Kraken Futures → символ на Lighter.
+# Команда `python -m hedgebot check` покаже, чи всі ринки знайдено.
+markets:
+  PF_XBTUSD: BTC
+  PF_ETHUSD: ETH
+  PF_SOLUSD: SOL
+
+hedge_ratio: 1.0          # 1.0 = протилежна позиція такого ж розміру
+poll_sec: 3               # як часто перевіряти Kraken (секунди)
+max_notional_usd: 1000    # запобіжник: максимум $ на один ринок на Lighter
+slippage: 0.005           # макс. прослизання ринкового ордера на Lighter (0.5 %)
+margin_warn: 0.5
+margin_stop: 0.8          # при 80 % використаної маржі Lighter — хедж не збільшується
+kraken_taker_fee: 0.0005  # лише для звіту (оцінка комісії твоїх угод на Kraken)
+report_hour: 21           # щоденний звіт у Telegram о 21:00
+timezone: Europe/Kyiv
+data_dir: data

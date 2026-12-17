@@ -9,7 +9,7 @@ log = logging.getLogger("notify")
 
 
 class Notifier:
-    def __init__(self, token: str = "", chat_id: str = "", prefix: str = "🤖 DeltaBot"):
+    def __init__(self, token: str = "", chat_id: str = "", prefix: str = "🤖 HedgeBot"):
         self.token = token
         self.chat_id = chat_id
         self.prefix = prefix
