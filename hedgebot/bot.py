@@ -51,6 +51,7 @@ class HedgeBot:
         self.lighter_fail_since: float | None = None
         self.bot_fail_since: float | None = None
         self.last_report_date = ""
+        self.last_margin_check = 0.0
 
     # ---------- підготовка ----------
     def setup_markets(self):
@@ -230,6 +231,26 @@ class HedgeBot:
             setattr(self, f"{who}_fail_since", None)
 
     async def _margin_and_report(self):
+        # попередження про маржу Lighter (раз на хвилину, одне повідомлення на перетин порогу)
+        if time.time() - self.last_margin_check >= 60:
+            self.last_margin_check = time.time()
+            try:
+                mu = await asyncio.to_thread(self.lighter.margin_usage)
+            except LighterError:
+                mu = None
+            if mu is not None:
+                if mu >= self.cfg.margin_warn and "margin-warn" not in self.warned:
+                    self.warned.add("margin-warn")
+                    self.notify.send(f"⚠️ Маржа Lighter зайнята на {mu:.0%} "
+                                     f"(поріг {self.cfg.margin_warn:.0%}). При "
+                                     f"{self.cfg.margin_stop:.0%} бот перестане збільшувати хедж. "
+                                     f"Не збільшуй позицію на Kraken або поповни Lighter.")
+                elif mu < self.cfg.margin_warn * 0.9:
+                    if "margin-warn" in self.warned:
+                        self.notify.send(f"✅ Маржа Lighter знову в нормі: {mu:.0%}.")
+                    self.warned.discard("margin-warn")
+                    for key in [k for k in self.warned if k.startswith("margin-")]:
+                        self.warned.discard(key)
         now = datetime.now(self.tz)
         today = now.strftime("%Y-%m-%d")
         if now.hour == self.cfg.report_hour and self.last_report_date != today:
@@ -248,10 +269,12 @@ class HedgeBot:
             lines.append(f"(не вдалося отримати позиції: {e})")
         try:
             mu = await asyncio.to_thread(self.lighter.margin_usage)
+            lu = await asyncio.to_thread(self.lighter.liq_usage)
             eq = await asyncio.to_thread(self.lighter.equity)
             if eq is not None:
-                lines.append(f"Lighter: баланс ≈ ${eq:.2f}, маржа використана "
-                             f"{(mu or 0):.0%}")
+                lines.append(f"Lighter: баланс ≈ ${eq:.2f}, маржа під позиції "
+                             f"{(mu or 0):.0%} (стоп {self.cfg.margin_stop:.0%}), "
+                             f"до ліквідації використано {(lu or 0):.0%}")
         except LighterError:
             pass
         lines.append(("Сьогодні:" if day else "За весь час:"))

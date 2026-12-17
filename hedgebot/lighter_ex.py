@@ -143,7 +143,29 @@ class LighterEx:
         return out
 
     def margin_usage(self) -> Optional[float]:
-        """Підтримуюча маржа / вартість рахунку (0..1). Ближче до 1 → ближче до ліквідації."""
+        """Частка застави, зайнята під позиції (0..1) — як «допуск» на сайті Lighter.
+        При 1.0 нові позиції вже не відкрити. Береться більше з двох: поле біржі
+        cross_initial_margin_requirement або власний підрахунок |вартість позиції| × IMF."""
+        if self.paper:
+            return 0.0
+        a = self.account()
+        total = float(a.get("total_asset_value") or 0)
+        if total <= 0:
+            return None
+        im_api = float(a.get("cross_initial_margin_requirement") or 0)
+        im_calc = 0.0
+        for p in a.get("positions", []) or []:
+            if not float(p.get("position") or 0):
+                continue
+            if int(p.get("margin_mode") or 0) != 0:      # ізольована — своя маржа
+                im_calc += float(p.get("allocated_margin") or 0)
+                continue
+            imf = float(p.get("initial_margin_fraction") or 0) / 100
+            im_calc += abs(float(p.get("position_value") or 0)) * imf
+        return max(im_api, im_calc) / total
+
+    def liq_usage(self) -> Optional[float]:
+        """Підтримуюча маржа / вартість рахунку (0..1). При 1.0 — ліквідація."""
         if self.paper:
             return 0.0
         a = self.account()

@@ -61,7 +61,7 @@ def cmd_check(bot: HedgeBot) -> int:
         print("  ✅ акаунт №", idx)
         if not bot.paper:
             print("  позиції:", bot.lighter.positions() or "немає")
-            print(f"  баланс ≈ ${bot.lighter.equity():.2f}, маржа {bot.lighter.margin_usage() or 0:.0%}")
+            print(f"  баланс ≈ ${bot.lighter.equity():.2f}, маржа під позиції {bot.lighter.margin_usage() or 0:.0%}, до ліквідації {bot.lighter.liq_usage() or 0:.0%}")
     except LighterError as e:
         ok = False
         print("  ❌ акаунт:", e)
